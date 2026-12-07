@@ -243,6 +243,7 @@
                 <input id="manage_emp_pass" type="password" data-i18n-ph="admin.ph.newPassOpt" placeholder="Nueva contraseña (opcional)" class="w-full p-2.5 border rounded-lg mb-3">
                 <div class="grid grid-cols-2 gap-2"><button onclick="actualizarEmpleado()" data-i18n="admin.update" class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-2 rounded-lg">Actualizar</button><button onclick="restablecerPassword()" data-i18n="admin.resetKey" class="bg-amber-600 hover:bg-amber-700 text-white font-bold p-2 rounded-lg">Restablecer clave</button></div>
                 <button onclick="eliminarEmpleado()" data-i18n="admin.mngEmp.delete" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold p-2 rounded-lg mt-2">Dar de baja al empleado</button>
+                <button onclick="reactivarEmpleado()" data-i18n="admin.mngEmp.reactivate" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-2 rounded-lg mt-2">Reactivar empleado</button>
             </div>
             <div class="bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
                 <h2 class="text-lg font-bold border-b pb-3 mb-4" data-i18n="admin.mngCli.title">✏️ Gestionar Obra / Cliente</h2>
@@ -454,6 +455,10 @@
         async function eliminarEmpleado() {
             if (!window.confirm(t('msg.confirmDelEmp'))) return;
             try { await adminJson(`${API_BASE_URL}/api/v1/users/${encodeURIComponent(adminValue('manage_emp_code'))}`, 'DELETE'); mostrarMensaje(t('msg.empDeleted')); } catch (error) { mostrarMensaje(error.message, 'error'); }
+        }
+        async function reactivarEmpleado() {
+            const clave = document.getElementById('manage_emp_pass').value;
+            try { await adminJson(`${API_BASE_URL}/api/v1/users/${encodeURIComponent(adminValue('manage_emp_code'))}/reactivate`, 'PUT', clave ? { new_password: clave } : {}); mostrarMensaje(t('msg.empReactivated')); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function actualizarCliente() {
             try { await adminJson(`${API_BASE_URL}/api/v1/projects/client/${encodeURIComponent(adminValue('manage_cli_code'))}`, 'PUT', { name: adminValue('manage_cli_name') }); mostrarMensaje(t('msg.clientUpdated')); } catch (error) { mostrarMensaje(error.message, 'error'); }
