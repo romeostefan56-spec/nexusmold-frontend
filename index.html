@@ -242,7 +242,7 @@
                 <select id="manage_emp_role" class="w-full p-2.5 border rounded-lg mb-3"><option value="Worker" data-i18n="role.worker">Operario</option><option value="HR" data-i18n="role.hr">RRHH</option><option value="Admin" data-i18n="role.admin">Administrador</option></select>
                 <input id="manage_emp_pass" type="password" data-i18n-ph="admin.ph.newPassOpt" placeholder="Nueva contraseña (opcional)" class="w-full p-2.5 border rounded-lg mb-3">
                 <div class="grid grid-cols-2 gap-2"><button onclick="actualizarEmpleado()" data-i18n="admin.update" class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-2 rounded-lg">Actualizar</button><button onclick="restablecerPassword()" data-i18n="admin.resetKey" class="bg-amber-600 hover:bg-amber-700 text-white font-bold p-2 rounded-lg">Restablecer clave</button></div>
-                <button onclick="eliminarEmpleado()" data-i18n="admin.mngEmp.delete" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold p-2 rounded-lg mt-2">Eliminar empleado</button>
+                <button onclick="eliminarEmpleado()" data-i18n="admin.mngEmp.delete" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold p-2 rounded-lg mt-2">Dar de baja al empleado</button>
             </div>
             <div class="bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
                 <h2 class="text-lg font-bold border-b pb-3 mb-4" data-i18n="admin.mngCli.title">✏️ Gestionar Obra / Cliente</h2>
@@ -477,7 +477,7 @@
             try { await adminJson(`${API_BASE_URL}/api/v1/time/task/${adminValue('manage_task_id')}`, 'DELETE'); mostrarMensaje(t('msg.taskDeleted')); cargarRegistros(); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function cargarEmpleados() {
-            try { const response = await adminFetch(`${API_BASE_URL}/api/v1/users`); const data = await response.json(); document.getElementById('lista-admin').textContent = data.map(user => `${user.employee_code} | ${user.full_name} | ${user.role}`).join('\n') || t('msg.noEmployees'); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try { const response = await adminFetch(`${API_BASE_URL}/api/v1/users`); const data = await response.json(); document.getElementById('lista-admin').textContent = data.map(user => `${user.employee_code} | ${user.full_name} | ${user.role}${user.active === false ? ' | ' + t('emp.inactive') : ''}`).join('\n') || t('msg.noEmployees'); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function cargarClientes() {
             try { const response = await adminFetch(`${API_BASE_URL}/api/v1/projects/clients`); const data = await response.json(); document.getElementById('lista-admin').textContent = data.map(client => `${client.client_code} | ${client.name}\n  ${client.projects.map(project => `ID ${project.id}: ${project.name}`).join('\n  ')}`).join('\n') || t('msg.noClients'); } catch (error) { mostrarMensaje(error.message, 'error'); }
