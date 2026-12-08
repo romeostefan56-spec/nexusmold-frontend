@@ -1254,6 +1254,27 @@ const I18N_SERVIDOR = {
     "Obra eliminada correctamente": { es: "Obra eliminada correctamente", en: "Site deleted", fr: "Chantier supprimé", de: "Baustelle gelöscht", it: "Cantiere eliminato" },
 };
 
+// Traduce la descripcion corta de un horario que genera el servidor,
+// p. ej. 'L-V 07:00-15:00 (pausa 30 min)' -> 'Mo-Fr 07:00-15:00 (break 30 min)'
+const DIAS_HORARIO = {
+    es: { L: "L", M: "M", X: "X", J: "J", V: "V", S: "S", D: "D" },
+    en: { L: "Mo", M: "Tu", X: "We", J: "Th", V: "Fr", S: "Sa", D: "Su" },
+    fr: { L: "Lu", M: "Ma", X: "Me", J: "Je", V: "Ve", S: "Sa", D: "Di" },
+    de: { L: "Mo", M: "Di", X: "Mi", J: "Do", V: "Fr", S: "Sa", D: "So" },
+    it: { L: "Lu", M: "Ma", X: "Me", J: "Gi", V: "Ve", S: "Sa", D: "Do" },
+};
+const PAUSA_HORARIO = { es: "pausa", en: "break", fr: "pause", de: "Pause", it: "pausa" };
+function traducirHorario(texto) {
+    if (typeof texto !== 'string') return texto;
+    const m = texto.match(/^([LMXJVSD](?:[-,][LMXJVSD])*) (\d\d:\d\d-\d\d:\d\d)(?: \(pausa (\d+) min\))?$/);
+    if (!m) return texto;
+    const lang = i18nCurrentLang();
+    const dias = DIAS_HORARIO[lang] || DIAS_HORARIO.es;
+    const textoDias = m[1].replace(/[LMXJVSD]/g, d => dias[d]);
+    const pausa = m[3] ? ` (${PAUSA_HORARIO[lang] || PAUSA_HORARIO.es} ${m[3]} min)` : '';
+    return `${textoDias} ${m[2]}${pausa}`;
+}
+
 // Valores fijos que el servidor mete dentro de algunos mensajes (rol, tipo de fichaje, lugar)
 const TABLA_ROL = {
     Worker: { es: "Operario", en: "Worker", fr: "Ouvrier", de: "Arbeiter", it: "Operaio" },
@@ -1308,7 +1329,7 @@ const I18N_SERVIDOR_PATRONES = [
     { re: /^Geovalla activada para '(.+)': radio de (\d+) m\. A partir de ahora el fichaje exige estar dentro de esa zona\.$/, es: "Geovalla activada para '$1': radio de $2 m. A partir de ahora el fichaje exige estar dentro de esa zona.", en: "Geofence enabled for '$1': radius $2 m. From now on, clocking in requires being inside that area.", fr: "Géorepérage activé pour « $1 » : rayon de $2 m. Désormais, le pointage exige d'être dans cette zone.", de: "Geofence für „$1“ aktiviert: Radius $2 m. Ab jetzt ist Stempeln nur innerhalb dieses Bereichs möglich.", it: "Geofence attivato per '$1': raggio di $2 m. D'ora in poi la timbratura richiede di trovarsi in quella zona." },
     { re: /^Cliente '(.+)' con codigo '(.+)' anadido a la base de datos!$/, es: "¡Cliente '$1' con código '$2' añadido!", en: "Client '$1' with code '$2' added!", fr: "Client « $1 » avec le code « $2 » ajouté !", de: "Kunde „$1“ mit dem Code „$2“ hinzugefügt!", it: "Cliente '$1' con codice '$2' aggiunto!" },
     { re: /^Proyecto '(.+)' creado correctamente para el cliente '(.+)'!$/, es: "¡Proyecto '$1' creado para el cliente '$2'!", en: "Project '$1' created for client '$2'!", fr: "Projet « $1 » créé pour le client « $2 » !", de: "Projekt „$1“ für Kunde „$2“ angelegt!", it: "Progetto '$1' creato per il cliente '$2'!" },
-    { re: /^Horario guardado para (.+?): (.+)$/, es: "Horario guardado para $1: $2", en: "Schedule saved for $1: $2", fr: "Horaire enregistré pour $1 : $2", de: "Arbeitszeit für $1 gespeichert: $2", it: "Orario salvato per $1: $2" },
+    { re: /^Horario guardado para (.+?): (.+)$/, tablas: {2: traducirHorario}, es: "Horario guardado para $1: $2", en: "Schedule saved for $1: $2", fr: "Horaire enregistré pour $1 : $2", de: "Arbeitszeit für $1 gespeichert: $2", it: "Orario salvato per $1: $2" },
     { re: /^Horario quitado a (.+)$/, es: "Horario quitado a $1", en: "Schedule removed for $1", fr: "Horaire supprimé pour $1", de: "Arbeitszeit für $1 entfernt", it: "Orario rimosso per $1" },
 ];
 
@@ -1325,6 +1346,7 @@ function traducirServidor(texto) {
         return (patron[lang] || patron.es).replace(/\$(\d)/g, (_, n) => {
             const valor = m[n] === undefined ? '' : m[n];
             const tabla = patron.tablas && patron.tablas[n];
+            if (typeof tabla === 'function') return tabla(valor);
             return tabla && tabla[valor] ? (tabla[valor][lang] || tabla[valor].es) : valor;
         });
     }

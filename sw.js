@@ -1,5 +1,5 @@
 /* NexusMold Cloud - Service Worker (v3) */
-const VERSION = 'nexusmold-v14';
+const VERSION = 'nexusmold-v15';
 const SHELL_CACHE = VERSION + '-shell';
 const CDN_CACHE = VERSION + '-cdn';
 const SHELL_FILES = [
@@ -8,7 +8,7 @@ const SHELL_FILES = [
   './admin.html',
   './manifest.webmanifest',
   './i18n.js',
-  './i18n.js?v=14',
+  './i18n.js?v=15',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
