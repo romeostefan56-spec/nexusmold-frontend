@@ -46,7 +46,7 @@ const I18N = {
         'admin.geo.save': 'Guardar Geovalla',
         'admin.geo.active': 'Geovalla activa',
         'admin.geo.inactive': 'Geovalla no configurada: los fichajes aún no exigen ubicación.',
-        'login.clockIn': '🟢 Iniciar Sesión / Fichar Entrada',
+        'login.clockIn': '⏱️ Timbrar Entrada',
         'login.logout': 'Cerrar Sesión / Borrar Pulsera VIP',
         'workshop.out.title': '🏭 Salida de Taller',
         'workshop.clockOut': '🔴 Fichar Salida Taller',
@@ -207,7 +207,7 @@ const I18N = {
         'admin.geo.save': 'Save Geofence',
         'admin.geo.active': 'Geofence active',
         'admin.geo.inactive': 'Geofence not set: clock-ins do not require location yet.',
-        'login.clockIn': '🟢 Log In / Clock In',
+        'login.clockIn': '⏱️ Clock In',
         'login.logout': 'Log Out / Clear VIP Wristband',
         'workshop.out.title': '🏭 Workshop Exit',
         'workshop.clockOut': '🔴 Clock Out of Workshop',
@@ -368,7 +368,7 @@ const I18N = {
         'admin.geo.save': 'Enregistrer la zone',
         'admin.geo.active': 'Zone active',
         'admin.geo.inactive': 'Zone non configurée : les pointages n\'exigent pas encore la localisation.',
-        'login.clockIn': '🟢 Connexion / Pointage d\'entrée',
+        'login.clockIn': '⏱️ Pointer l\'entrée',
         'login.logout': 'Déconnexion / Effacer le bracelet VIP',
         'workshop.out.title': '🏭 Sortie d\'atelier',
         'workshop.clockOut': '🔴 Pointer la sortie de l\'atelier',
@@ -529,7 +529,7 @@ const I18N = {
         'admin.geo.save': 'Geofence speichern',
         'admin.geo.active': 'Geofence aktiv',
         'admin.geo.inactive': 'Geofence nicht konfiguriert: Stempelzeiten erfordern noch keinen Standort.',
-        'login.clockIn': '🟢 Anmelden / Einstempeln',
+        'login.clockIn': '⏱️ Einstempeln',
         'login.logout': 'Abmelden / VIP-Armband löschen',
         'workshop.out.title': '🏭 Werkstatt-Ausstempeln',
         'workshop.clockOut': '🔴 Aus der Werkstatt ausstempeln',
@@ -690,7 +690,7 @@ const I18N = {
         'admin.geo.save': 'Salva Geovall',
         'admin.geo.active': 'Geovall attiva',
         'admin.geo.inactive': 'Geovall non configurata: i timbraggi non richiedono ancora la posizione.',
-        'login.clockIn': '🟢 Accedi / Timbra entrata',
+        'login.clockIn': '⏱️ Timbra Entrata',
         'login.logout': 'Esci / Cancella braccialetto VIP',
         'workshop.out.title': '🏭 Uscita dall\'officina',
         'workshop.clockOut': '🔴 Timbra uscita officina',
@@ -1066,4 +1066,62 @@ document.addEventListener('DOMContentLoaded', () => {
         [...dias[lang]].forEach((letra, i) => { T[lang][`day.${i}`] = letra; });
         if (I18N[lang]) Object.assign(I18N[lang], T[lang]);
     });
+})();
+
+
+// ===== Panel del operario: estado de fichaje siempre visible (ES / EN / FR / DE / IT) =====
+(function anadirTextosPanel() {
+    const T = {
+        es: {
+            'login.subtitle': 'Introduce tus datos y timbra la entrada', 'panel.logout': 'Cerrar sesión',
+            'panel.greet.morning': '¡Buenos días!', 'panel.greet.afternoon': '¡Buenas tardes!', 'panel.greet.night': '¡Buenas noches!',
+            'status.in.title': '✅ ESTÁS FICHADO', 'status.in.sub': 'Trabajando desde las {hora} · {tiempo}',
+            'status.break.title': '☕ EN PAUSA', 'status.break.sub': 'En pausa desde las {hora} · {tiempo}',
+            'status.out.title': '⛔ NO ESTÁS FICHADO', 'status.out.sub': 'Pulsa «Entrar» abajo para timbrar la entrada',
+            'status.unknown.title': 'Estado sin comprobar', 'status.unknown.sub': 'No se pudo consultar tu fichaje. Revisa la conexión.',
+            'task.current': '🏗️ Tarea actual', 'task.working': '⏱️ En tarea {code} · {tiempo}',
+            'bar.in': '🟢 Entrar', 'bar.out': '🔴 Salir', 'bar.breakStart': '☕ Pausa', 'bar.breakEnd': '▶️ Volver',
+        },
+        en: {
+            'login.subtitle': 'Enter your details and clock in', 'panel.logout': 'Log out',
+            'panel.greet.morning': 'Good morning!', 'panel.greet.afternoon': 'Good afternoon!', 'panel.greet.night': 'Good evening!',
+            'status.in.title': '✅ YOU ARE CLOCKED IN', 'status.in.sub': 'Working since {hora} · {tiempo}',
+            'status.break.title': '☕ ON BREAK', 'status.break.sub': 'On break since {hora} · {tiempo}',
+            'status.out.title': '⛔ YOU ARE NOT CLOCKED IN', 'status.out.sub': 'Tap «Clock in» below to start',
+            'status.unknown.title': 'Status not checked', 'status.unknown.sub': 'Could not check your clock-in. Check your connection.',
+            'task.current': '🏗️ Current task', 'task.working': '⏱️ On task {code} · {tiempo}',
+            'bar.in': '🟢 Clock in', 'bar.out': '🔴 Clock out', 'bar.breakStart': '☕ Break', 'bar.breakEnd': '▶️ Resume',
+        },
+        fr: {
+            'login.subtitle': 'Saisissez vos données et pointez l’entrée', 'panel.logout': 'Se déconnecter',
+            'panel.greet.morning': 'Bonjour !', 'panel.greet.afternoon': 'Bon après-midi !', 'panel.greet.night': 'Bonsoir !',
+            'status.in.title': '✅ VOUS AVEZ POINTÉ', 'status.in.sub': 'Au travail depuis {hora} · {tiempo}',
+            'status.break.title': '☕ EN PAUSE', 'status.break.sub': 'En pause depuis {hora} · {tiempo}',
+            'status.out.title': '⛔ VOUS N’AVEZ PAS POINTÉ', 'status.out.sub': 'Touchez «Entrer» en bas pour pointer',
+            'status.unknown.title': 'État non vérifié', 'status.unknown.sub': 'Impossible de vérifier votre pointage. Vérifiez la connexion.',
+            'task.current': '🏗️ Tâche en cours', 'task.working': '⏱️ Tâche {code} · {tiempo}',
+            'bar.in': '🟢 Entrer', 'bar.out': '🔴 Sortir', 'bar.breakStart': '☕ Pause', 'bar.breakEnd': '▶️ Reprendre',
+        },
+        de: {
+            'login.subtitle': 'Daten eingeben und einstempeln', 'panel.logout': 'Abmelden',
+            'panel.greet.morning': 'Guten Morgen!', 'panel.greet.afternoon': 'Guten Tag!', 'panel.greet.night': 'Guten Abend!',
+            'status.in.title': '✅ DU BIST EINGESTEMPELT', 'status.in.sub': 'Bei der Arbeit seit {hora} · {tiempo}',
+            'status.break.title': '☕ IN PAUSE', 'status.break.sub': 'In Pause seit {hora} · {tiempo}',
+            'status.out.title': '⛔ DU BIST NICHT EINGESTEMPELT', 'status.out.sub': 'Unten auf «Kommen» tippen zum Einstempeln',
+            'status.unknown.title': 'Status nicht geprüft', 'status.unknown.sub': 'Stempelstatus konnte nicht abgefragt werden. Verbindung prüfen.',
+            'task.current': '🏗️ Aktuelle Aufgabe', 'task.working': '⏱️ Aufgabe {code} · {tiempo}',
+            'bar.in': '🟢 Kommen', 'bar.out': '🔴 Gehen', 'bar.breakStart': '☕ Pause', 'bar.breakEnd': '▶️ Weiter',
+        },
+        it: {
+            'login.subtitle': 'Inserisci i tuoi dati e timbra l’entrata', 'panel.logout': 'Esci',
+            'panel.greet.morning': 'Buongiorno!', 'panel.greet.afternoon': 'Buon pomeriggio!', 'panel.greet.night': 'Buonasera!',
+            'status.in.title': '✅ HAI TIMBRATO', 'status.in.sub': 'Al lavoro dalle {hora} · {tiempo}',
+            'status.break.title': '☕ IN PAUSA', 'status.break.sub': 'In pausa dalle {hora} · {tiempo}',
+            'status.out.title': '⛔ NON HAI TIMBRATO', 'status.out.sub': 'Tocca «Entra» qui sotto per timbrare',
+            'status.unknown.title': 'Stato non verificato', 'status.unknown.sub': 'Impossibile verificare la timbratura. Controlla la connessione.',
+            'task.current': '🏗️ Attività attuale', 'task.working': '⏱️ Attività {code} · {tiempo}',
+            'bar.in': '🟢 Entra', 'bar.out': '🔴 Esci', 'bar.breakStart': '☕ Pausa', 'bar.breakEnd': '▶️ Riprendi',
+        },
+    };
+    Object.keys(T).forEach(lang => { if (I18N[lang]) Object.assign(I18N[lang], T[lang]); });
 })();

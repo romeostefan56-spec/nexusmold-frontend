@@ -35,48 +35,54 @@
     </header>
 
     <main id="view-worker" class="w-full max-w-md space-y-6">
-        <section class="bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
-            <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-4 flex items-center justify-between">
-                <span data-i18n="login.title">🔐 Identificación</span>
-                <span id="badge-vip" data-i18n="vip.active" class="hidden text-xs bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full">VIP Activo</span>
-            </h2>
-            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="login.empCode">Código de Empleado</label>
-            <input type="text" id="emp" data-i18n-ph="login.empCode.ph" placeholder="Ej: OP-001" class="w-full p-3 border border-slate-300 rounded-lg text-center font-mono text-lg mb-3">
+        <!-- Pantalla 1: identificación + timbrar entrada -->
+        <section id="pantalla-login" class="bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
+            <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-1" data-i18n="login.title">🔐 Identificación</h2>
+            <p class="text-xs text-slate-500 mb-4" data-i18n="login.subtitle">Introduce tus datos y timbra la entrada</p>
             <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="login.company">Código de Empresa</label>
-            <input type="text" id="company-code" data-i18n-ph="login.companyPh" placeholder="Ej: NEXUS" class="w-full p-2 border border-slate-200 rounded-lg text-center text-sm mb-3" required>
-            <div id="password-section">
-                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="login.password">Contraseña Personal</label>
-                <input type="password" id="pass" placeholder="••••••••" class="w-full p-3 border border-slate-300 rounded-lg text-center font-mono text-lg mb-3">
-                <button onclick="ficharTaller('CLOCK_IN')" data-i18n="login.clockIn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-lg">🟢 Iniciar Sesión / Fichar Entrada</button>
+            <input type="text" id="company-code" data-i18n-ph="login.companyPh" placeholder="Ej: NEXUS" autocomplete="organization" class="w-full p-3 border border-slate-300 rounded-lg text-center text-lg mb-3" required>
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="login.empCode">Código de Empleado</label>
+            <input type="text" id="emp" data-i18n-ph="login.empCode.ph" placeholder="Ej: OP-001" autocomplete="username" class="w-full p-3 border border-slate-300 rounded-lg text-center font-mono text-lg mb-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="login.password">Contraseña Personal</label>
+            <div class="relative mb-4">
+                <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password" class="w-full p-3 pr-12 border border-slate-300 rounded-lg text-center font-mono text-lg">
+                <button type="button" onclick="verPassword()" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-500" aria-label="Ver contraseña">👁️</button>
             </div>
-            <div id="logout-section" class="hidden">
-                <button onclick="cerrarSesionVIP()" data-i18n="login.logout" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold p-2 rounded-lg text-sm">Cerrar Sesión / Borrar Pulsera VIP</button>
-            </div>
+            <button onclick="ficharTaller('CLOCK_IN')" data-i18n="login.clockIn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg p-4 rounded-xl shadow">⏱️ Timbrar Entrada</button>
         </section>
 
-        <section class="bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
-            <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-4" data-i18n="shift.title">🕒 Mi Jornada</h2>
-            <div id="estado-jornada" class="hidden text-sm font-semibold p-2 rounded-lg mb-3 text-center"></div>
-            <div id="mi-resumen" class="hidden text-xs text-slate-600 bg-slate-50 p-2 rounded-lg mb-3 text-center"></div>
-            <div class="space-y-2">
-                <button id="btn-entrada" onclick="ficharTaller('CLOCK_IN')" data-i18n="shift.clockIn" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-lg">🟢 Fichar Entrada</button>
-                <button id="btn-pausa-ini" onclick="ficharTaller('BREAK_START')" data-i18n="shift.breakStart" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white font-bold p-3 rounded-lg">☕ Iniciar Pausa</button>
-                <button id="btn-pausa-fin" onclick="ficharTaller('BREAK_END')" data-i18n="shift.breakEnd" class="hidden w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-lg">▶️ Volver de la Pausa</button>
-                <button id="btn-salida" onclick="ficharTaller('CLOCK_OUT')" data-i18n="workshop.clockOut" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold p-3 rounded-lg">🔴 Fichar Salida Taller</button>
-            </div>
-        </section>
+        <!-- Pantalla 2: panel del trabajador (estado siempre visible) -->
+        <div id="pantalla-panel" class="hidden space-y-4 pb-28">
+            <section class="bg-gradient-to-r from-blue-700 to-blue-500 text-white p-5 rounded-2xl shadow-xl">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p id="panel-saludo" class="text-xl font-bold">¡Hola!</p>
+                        <p class="mt-1"><span id="panel-hora" class="text-2xl font-bold font-mono"></span> <span id="panel-fecha" class="text-sm opacity-90"></span></p>
+                        <p id="panel-empleado" class="text-xs opacity-80 mt-1 font-mono"></p>
+                    </div>
+                    <button onclick="cerrarSesionVIP()" data-i18n="panel.logout" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg font-semibold">Cerrar sesión</button>
+                </div>
+            </section>
 
-        <section class="bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
-            <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-1" data-i18n="tasks.title">🏗️ Tareas en Obra</h2>
-            <p class="text-xs text-slate-500 mb-4" data-i18n="tasks.vipNote">Protegido con tu Token VIP</p>
-            <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="tasks.codeLabel">Código de Obra (mín. 4 cifras)</label>
-            <input type="text" id="cli" data-i18n-ph="tasks.codePh" placeholder="Ej: 5480" class="w-full p-3 border border-slate-300 rounded-lg text-center font-mono text-lg mb-4">
-            <div id="cronometro" data-i18n="tasks.running" class="hidden bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-lg text-center font-mono font-bold mb-4">⏱️ Tarea en curso...</div>
-            <button id="btn-empezar" onclick="empezarObra()" data-i18n="tasks.start" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-lg">▶️ Empezar Obra</button>
-            <button id="btn-terminar" onclick="terminarObra()" data-i18n="tasks.stop" class="hidden w-full bg-rose-600 hover:bg-rose-700 text-white font-bold p-3 rounded-lg">⏹️ Terminar y Enviar Horas</button>
-        </section>
+            <section id="banner-estado" class="p-5 rounded-2xl shadow-xl border-2 text-center bg-slate-100 border-slate-300 text-slate-700">
+                <p id="banner-titulo" class="text-2xl font-extrabold tracking-wide">…</p>
+                <p id="banner-sub" class="text-sm font-semibold mt-1"></p>
+                <p id="banner-tarea" class="hidden text-sm mt-2 font-mono bg-white/60 rounded-lg px-2 py-1"></p>
+                <p id="banner-aviso" class="hidden text-xs mt-2 font-semibold text-rose-700"></p>
+            </section>
+            <div id="mi-resumen" class="hidden text-xs text-slate-600 bg-white p-2 rounded-lg text-center shadow"></div>
 
-        <section id="mis-fichajes-section" class="hidden bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
+            <section class="bg-white p-5 rounded-2xl shadow-xl border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-1" data-i18n="task.current">🏗️ Tarea actual</h2>
+                <p class="text-xs text-slate-500 mb-3" data-i18n="tasks.vipNote">Protegido con tu Token VIP</p>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="tasks.codeLabel">Código de Obra (mín. 4 cifras)</label>
+                <input type="text" id="cli" inputmode="numeric" data-i18n-ph="tasks.codePh" placeholder="Ej: 5480" class="w-full p-3 border border-slate-300 rounded-lg text-center font-mono text-lg mb-3">
+                <div id="cronometro" class="hidden bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-lg text-center font-mono font-bold mb-3"></div>
+                <button id="btn-empezar" onclick="empezarObra()" data-i18n="tasks.start" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-lg">▶️ Empezar Obra</button>
+                <button id="btn-terminar" onclick="terminarObra()" data-i18n="tasks.stop" class="hidden w-full bg-rose-600 hover:bg-rose-700 text-white font-bold p-3 rounded-lg">⏹️ Terminar y Enviar Horas</button>
+            </section>
+
+            <section id="mis-fichajes-section" class="hidden bg-white p-6 rounded-2xl shadow-xl border border-slate-200">
             <h2 class="text-lg font-bold text-slate-900 border-b pb-3 mb-4" data-i18n="myDay.title">📋 Mis Fichajes</h2>
             <div class="flex items-center justify-between mb-4">
                 <button onclick="cambiarDiaMisFichajes(-1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">←</button>
@@ -107,6 +113,16 @@
             <div id="mis-ausencias-lista" class="divide-y divide-slate-100 mt-4"></div>
             <details class="mt-4 text-sm"><summary class="cursor-pointer font-semibold text-slate-700" data-i18n="hol.title">📅 Festivos de la empresa</summary><ul id="festivos-operario" class="mt-2 space-y-1 text-slate-600"></ul></details>
         </section>
+    
+            <nav id="barra-fichaje" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] p-3">
+                <div class="max-w-md mx-auto flex gap-2">
+                    <button id="btn-entrada" onclick="ficharTaller('CLOCK_IN')" data-i18n="bar.in" class="hidden flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg p-4 rounded-xl">🟢 Entrar</button>
+                    <button id="btn-pausa-ini" onclick="ficharTaller('BREAK_START')" data-i18n="bar.breakStart" class="hidden flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg p-4 rounded-xl">☕ Pausa</button>
+                    <button id="btn-pausa-fin" onclick="ficharTaller('BREAK_END')" data-i18n="bar.breakEnd" class="hidden flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg p-4 rounded-xl">▶️ Volver</button>
+                    <button id="btn-salida" onclick="ficharTaller('CLOCK_OUT')" data-i18n="bar.out" class="hidden flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-lg p-4 rounded-xl">🔴 Salir</button>
+                </div>
+            </nav>
+        </div>
     </main>
 
     <main id="view-admin" class="w-full max-w-4xl hidden space-y-6">
@@ -284,7 +300,7 @@
         }
         function mostrarMensaje(texto, tipo = 'success') {
             const res = document.getElementById('resultado');
-            res.className = `w-full max-w-md mt-4 p-4 rounded-xl text-center font-bold shadow-md ${tipo === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
+            res.className = `fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md p-4 rounded-xl text-center font-bold shadow-lg ${tipo === 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
             res.innerText = texto;
             res.classList.remove('hidden');
             setTimeout(() => res.classList.add('hidden'), 5000);
@@ -321,7 +337,7 @@
                 if (!response.ok) throw new Error(data.detail || t('msg.badCreds'));
                 mostrarMensaje(data.mensaje);
                 document.getElementById('pass').value = '';
-                if (data.token) { localStorage.setItem('pulsera_vip', data.token); localStorage.setItem('empleado_actual', emp); actualizarEstadoVIP(true); }
+                if (data.token) { localStorage.setItem('pulsera_vip', data.token); localStorage.setItem('empleado_actual', emp); localStorage.setItem('empresa_actual', compW); actualizarEstadoVIP(true); }
                 cargarMisFichajes(); cargarEstadoJornada(); cargarMisAusencias();
             } catch (error) { mostrarMensaje(error.message || t('msg.connError'), 'error'); }
         }
@@ -397,11 +413,14 @@
             } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         function actualizarEstadoVIP(activo) {
-            document.getElementById('badge-vip').classList.toggle('hidden', !activo);
-            document.getElementById('logout-section').classList.toggle('hidden', !activo);
-            document.getElementById('password-section').classList.toggle('hidden', activo);
+            document.getElementById('pantalla-login').classList.toggle('hidden', activo);
+            document.getElementById('pantalla-panel').classList.toggle('hidden', !activo);
+            const emp = localStorage.getItem('empleado_actual') || document.getElementById('emp').value.trim();
+            const empresa = localStorage.getItem('empresa_actual') || '';
+            document.getElementById('panel-empleado').textContent = [emp, empresa].filter(Boolean).join(' · ');
+            if (activo) { window.scrollTo(0, 0); actualizarReloj(); }
         }
-        function cerrarSesionVIP() { localStorage.removeItem('pulsera_vip'); localStorage.removeItem('empleado_actual'); actualizarEstadoVIP(false); cargarEstadoJornada(); cargarMisAusencias(); cargarMisFichajes(); mostrarMensaje(t('msg.sessionClosed')); }
+        function cerrarSesionVIP() { localStorage.removeItem('pulsera_vip'); localStorage.removeItem('empleado_actual'); localStorage.removeItem('empresa_actual'); actualizarEstadoVIP(false); cargarEstadoJornada(); cargarMisAusencias(); cargarMisFichajes(); mostrarMensaje(t('msg.sessionClosed')); }
         function empezarObra() {
             const cli = document.getElementById('cli').value.trim();
             if (cli.length < 4) return mostrarMensaje(t('msg.codeMin4'), 'error');
@@ -422,8 +441,8 @@
                 mostrarMensaje(t('msg.hoursLogged', { min: minutos, code: tarea.obra })); localStorage.removeItem('tarea_activa'); desactivarModoTrabajando();
             } catch (error) { mostrarMensaje(error.message, 'error'); if (error.message.includes('Token')) cerrarSesionVIP(); }
         }
-        function activarModoTrabajando(obra) { document.getElementById('cli').value = obra; document.getElementById('cli').disabled = true; document.getElementById('btn-empezar').classList.add('hidden'); document.getElementById('btn-terminar').classList.remove('hidden'); document.getElementById('cronometro').classList.remove('hidden'); }
-        function desactivarModoTrabajando() { document.getElementById('cli').value = ''; document.getElementById('cli').disabled = false; document.getElementById('btn-empezar').classList.remove('hidden'); document.getElementById('btn-terminar').classList.add('hidden'); document.getElementById('cronometro').classList.add('hidden'); }
+        function activarModoTrabajando(obra) { document.getElementById('cli').value = obra; document.getElementById('cli').disabled = true; document.getElementById('btn-empezar').classList.add('hidden'); document.getElementById('btn-terminar').classList.remove('hidden'); document.getElementById('cronometro').classList.remove('hidden'); actualizarReloj(); }
+        function desactivarModoTrabajando() { document.getElementById('cli').value = ''; document.getElementById('cli').disabled = false; document.getElementById('btn-empezar').classList.remove('hidden'); document.getElementById('btn-terminar').classList.add('hidden'); document.getElementById('cronometro').classList.add('hidden'); actualizarReloj(); }
         async function iniciarSesionAdmin() {
             const compA = (document.getElementById('admin-company')?.value || '').trim(); if (!compA) return mostrarMensaje(t('msg.companyRequired'), 'error'); const params = new URLSearchParams({ employee_code: document.getElementById('admin-code').value.trim(), password: document.getElementById('admin-pass').value, company_code: compA });
             try { const response = await fetch(`${API_BASE_URL}/api/v1/auth/login?${params}`, { method: 'POST' }); const data = await response.json(); if (!response.ok) throw new Error(data.detail || t('msg.adminDenied')); localStorage.setItem(adminTokenKey, data.token); mostrarPanelAdmin(); mostrarMensaje(t('msg.adminGranted')); } catch (error) { mostrarMensaje(error.message, 'error'); }
@@ -510,21 +529,75 @@
         }
 
         // ===== Operario: estado de la jornada =====
+        let estadoJornada = null; // { estado, desde } del servidor
         async function cargarEstadoJornada() {
             cargarMiResumen();
-            const caja = document.getElementById('estado-jornada');
             const ids = ['btn-entrada', 'btn-pausa-ini', 'btn-pausa-fin', 'btn-salida'];
-            if (!localStorage.getItem('pulsera_vip')) { caja.classList.add('hidden'); ids.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== 'btn-salida')); return; }
+            if (!localStorage.getItem('pulsera_vip')) { estadoJornada = null; ids.forEach(id => document.getElementById(id).classList.add('hidden')); return; }
             try {
                 const data = await workerJson(`${API_BASE_URL}/api/v1/time/me/status`);
+                estadoJornada = data;
                 const visibles = { fuera: ['btn-entrada'], trabajando: ['btn-pausa-ini', 'btn-salida'], en_pausa: ['btn-pausa-fin'] }[data.estado] || ['btn-salida'];
-                if (data.jornada_olvidada) visibles.push('btn-entrada');
+                if (data.jornada_olvidada && !visibles.includes('btn-entrada')) visibles.push('btn-entrada');
                 ids.forEach(id => document.getElementById(id).classList.toggle('hidden', !visibles.includes(id)));
-                const color = { fuera: 'bg-slate-100 text-slate-700', trabajando: 'bg-emerald-100 text-emerald-800', en_pausa: 'bg-amber-100 text-amber-800' }[data.estado];
-                caja.className = `text-sm font-semibold p-2 rounded-lg mb-3 text-center ${color}`;
-                caja.textContent = t(`shift.state.${data.estado}`) + (data.desde ? ` · ${t('shift.since')} ${data.desde}` : '') + (data.jornada_olvidada ? ` · ${t('shift.forgotten')}` : '');
-            } catch (error) { caja.classList.add('hidden'); ids.forEach(id => document.getElementById(id).classList.remove('hidden')); }
+            } catch (error) {
+                estadoJornada = { estado: 'desconocido' };
+                ids.forEach(id => document.getElementById(id).classList.remove('hidden'));
+            }
+            pintarBanner();
         }
+        // Minutos transcurridos desde una hora "HH:MM" de hoy (o de anoche si pasó la medianoche)
+        function tiempoDesde(hhmm) {
+            const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || '');
+            if (!m) return '';
+            const ahora = new Date();
+            let min = ahora.getHours() * 60 + ahora.getMinutes() - (Number(m[1]) * 60 + Number(m[2]));
+            if (min < 0) min += 24 * 60;
+            return `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}min`;
+        }
+        function duracion(ms) {
+            const s = Math.max(0, Math.floor(ms / 1000));
+            return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }
+        function pintarBanner() {
+            const banner = document.getElementById('banner-estado');
+            const titulo = document.getElementById('banner-titulo');
+            const sub = document.getElementById('banner-sub');
+            const aviso = document.getElementById('banner-aviso');
+            const est = estadoJornada ? estadoJornada.estado : null;
+            const estilos = {
+                trabajando: 'bg-emerald-500 border-emerald-600 text-white',
+                en_pausa: 'bg-amber-400 border-amber-500 text-amber-950',
+                fuera: 'bg-rose-600 border-rose-700 text-white',
+                desconocido: 'bg-slate-200 border-slate-300 text-slate-700'
+            };
+            banner.className = `p-5 rounded-2xl shadow-xl border-2 text-center ${estilos[est] || estilos.desconocido}`;
+            const desde = estadoJornada && estadoJornada.desde;
+            if (est === 'trabajando') { titulo.textContent = t('status.in.title'); sub.textContent = desde ? t('status.in.sub', { hora: desde, tiempo: tiempoDesde(desde) }) : ''; }
+            else if (est === 'en_pausa') { titulo.textContent = t('status.break.title'); sub.textContent = desde ? t('status.break.sub', { hora: desde, tiempo: tiempoDesde(desde) }) : ''; }
+            else if (est === 'fuera') { titulo.textContent = t('status.out.title'); sub.textContent = t('status.out.sub'); }
+            else { titulo.textContent = est ? t('status.unknown.title') : '…'; sub.textContent = est ? t('status.unknown.sub') : ''; }
+            aviso.className = `text-xs mt-2 font-semibold underline ${estadoJornada && estadoJornada.jornada_olvidada ? '' : 'hidden'}`;
+            aviso.textContent = t('shift.forgotten');
+            const tarea = JSON.parse(localStorage.getItem('tarea_activa') || 'null');
+            const linea = document.getElementById('banner-tarea');
+            linea.classList.toggle('hidden', !tarea);
+            if (tarea) linea.textContent = t('task.working', { code: tarea.obra, tiempo: duracion(Date.now() - tarea.horaInicio) });
+        }
+        // Reloj en vivo de la cabecera, cronómetro de la tarea y tiempo en el banner
+        function actualizarReloj() {
+            const ahora = new Date();
+            const h = ahora.getHours();
+            document.getElementById('panel-saludo').textContent = t(h >= 6 && h < 14 ? 'panel.greet.morning' : h >= 14 && h < 21 ? 'panel.greet.afternoon' : 'panel.greet.night');
+            document.getElementById('panel-hora').textContent = ahora.toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('panel-fecha').textContent = ahora.toLocaleDateString(currentLocale(), { weekday: 'long', day: 'numeric', month: 'short' });
+            const tarea = JSON.parse(localStorage.getItem('tarea_activa') || 'null');
+            const crono = document.getElementById('cronometro');
+            if (tarea) crono.textContent = t('task.working', { code: tarea.obra, tiempo: duracion(Date.now() - tarea.horaInicio) });
+            pintarBanner();
+        }
+        setInterval(() => { if (localStorage.getItem('pulsera_vip')) actualizarReloj(); }, 1000);
+        function verPassword() { const p = document.getElementById('pass'); p.type = p.type === 'password' ? 'text' : 'password'; }
 
         // ===== Operario: vacaciones y permisos =====
         async function cargarMisAusencias() {
@@ -787,7 +860,7 @@
             if (!document.getElementById('admin-panel').classList.contains('hidden')) { cargarAvisos(); cargarAvisosHoy(); cargarAusenciasAdmin(filtroAusencias); cargarFestivosAdmin(); cargarHorarios(); }
         }
 
-        window.onload = () => { const emp = localStorage.getItem('empleado_actual'); if (emp) document.getElementById('emp').value = emp; if (localStorage.getItem('pulsera_vip')) actualizarEstadoVIP(true); const tarea = JSON.parse(localStorage.getItem('tarea_activa') || 'null'); if (tarea) activarModoTrabajando(tarea.obra); cargarMisFichajes(); cargarEstadoJornada(); cargarMisAusencias(); };
+        window.onload = () => { const emp = localStorage.getItem('empleado_actual'); if (emp) document.getElementById('emp').value = emp; const empresa = localStorage.getItem('empresa_actual'); if (empresa) document.getElementById('company-code').value = empresa; if (localStorage.getItem('pulsera_vip')) actualizarEstadoVIP(true); const tarea = JSON.parse(localStorage.getItem('tarea_activa') || 'null'); if (tarea) activarModoTrabajando(tarea.obra); cargarMisFichajes(); cargarEstadoJornada(); cargarMisAusencias(); };
     </script>
     <script>
     // ===== NexusMold Cloud - Modo App (PWA) =====
