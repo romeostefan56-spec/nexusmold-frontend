@@ -1,5 +1,5 @@
 /* NexusMold Cloud - Service Worker (v3) */
-const VERSION = 'nexusmold-v11';
+const VERSION = 'nexusmold-v12';
 const SHELL_CACHE = VERSION + '-shell';
 const CDN_CACHE = VERSION + '-cdn';
 const SHELL_FILES = [
@@ -8,6 +8,7 @@ const SHELL_FILES = [
   './admin.html',
   './manifest.webmanifest',
   './i18n.js',
+  './i18n.js?v=12',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -70,7 +71,9 @@ self.addEventListener('fetch', (event) => {
             const preload = await event.preloadResponse;
             if (preload) return preload;
           }
-          const response = await fetch(event.request);
+          // Los estáticos se revalidan siempre con el servidor: así index.html e i18n.js
+          // nunca quedan de versiones distintas por la caché HTTP del navegador
+          const response = await fetch(event.request, event.request.mode === 'navigate' ? undefined : { cache: 'no-cache' });
           if (response.ok) {
             const clone = response.clone();
             const cache = await caches.open(SHELL_CACHE);
