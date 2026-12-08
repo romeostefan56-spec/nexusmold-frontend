@@ -1157,6 +1157,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // El servidor responde en español sin tildes; aquí se traducen al idioma elegido.
 // La clave es el texto EXACTO que envía el servidor (no cambiarla sin cambiar el backend).
 const I18N_SERVIDOR = {
+    "El codigo de empleado solo admite letras, numeros y guiones (2 a 20 caracteres)": { es: "El código de empleado solo admite letras, números y guiones (2 a 20 caracteres)", en: "The employee code may only contain letters, numbers and hyphens (2 to 20 characters)", fr: "Le code employé ne peut contenir que des lettres, des chiffres et des tirets (2 à 20 caractères)", de: "Der Mitarbeitercode darf nur Buchstaben, Ziffern und Bindestriche enthalten (2 bis 20 Zeichen)", it: "Il codice dipendente può contenere solo lettere, numeri e trattini (da 2 a 20 caratteri)" },
     "Ausencia no encontrada": { es: "Ausencia no encontrada", en: "Absence not found", fr: "Absence introuvable", de: "Abwesenheit nicht gefunden", it: "Assenza non trovata" },
     "Autenticacion de administrador requerida": { es: "Autenticación de administrador requerida", en: "Administrator login required", fr: "Authentification administrateur requise", de: "Administrator-Anmeldung erforderlich", it: "Autenticazione amministratore richiesta" },
     "Autenticacion de superadministrador requerida": { es: "Autenticación de superadministrador requerida", en: "Super administrator login required", fr: "Authentification super-administrateur requise", de: "Superadministrator-Anmeldung erforderlich", it: "Autenticazione superamministratore richiesta" },
@@ -1237,6 +1238,39 @@ const I18N_SERVIDOR = {
     "Empleado dado de baja: no puede fichar": { es: "Empleado dado de baja: no puede fichar", en: "Deactivated employee: cannot clock in", fr: "Employé désactivé : pointage impossible", de: "Mitarbeiter deaktiviert: Stempeln nicht möglich", it: "Dipendente disattivato: non può timbrare" },
     "Usuario dado de baja: ya no tiene acceso": { es: "Usuario dado de baja: ya no tiene acceso", en: "Deactivated user: no longer has access", fr: "Utilisateur désactivé : il n'a plus accès", de: "Benutzer deaktiviert: kein Zugriff mehr", it: "Utente disattivato: non ha più accesso" },
     "Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentarlo.": { es: "Demasiados intentos fallidos. Espera 15 minutos antes de volver a intentarlo.", en: "Too many failed attempts. Wait 15 minutes before trying again.", fr: "Trop de tentatives échouées. Attendez 15 minutes avant de réessayer.", de: "Zu viele Fehlversuche. Warte 15 Minuten, bevor du es erneut versuchst.", it: "Troppi tentativi falliti. Attendi 15 minuti prima di riprovare." },
+    // ----- Mensajes de exito (mensaje / message) -----
+    "El motor de NexusMold Cloud esta encendido y funcionando!": { es: "¡El motor de NexusMold Cloud está encendido y funcionando!", en: "The NexusMold Cloud engine is up and running!", fr: "Le moteur NexusMold Cloud est démarré et fonctionne !", de: "Der NexusMold-Cloud-Dienst läuft!", it: "Il motore di NexusMold Cloud è acceso e funzionante!" },
+    "Solicitud enviada. Gerencia la revisara.": { es: "Solicitud enviada. Gerencia la revisará.", en: "Request sent. Management will review it.", fr: "Demande envoyée. La direction l'examinera.", de: "Antrag gesendet. Die Geschäftsleitung prüft ihn.", it: "Richiesta inviata. La direzione la esaminerà." },
+    "Solicitud anulada": { es: "Solicitud anulada", en: "Request cancelled", fr: "Demande annulée", de: "Antrag storniert", it: "Richiesta annullata" },
+    "Solicitud aprobada": { es: "Solicitud aprobada", en: "Request approved", fr: "Demande approuvée", de: "Antrag genehmigt", it: "Richiesta approvata" },
+    "Solicitud rechazada": { es: "Solicitud rechazada", en: "Request rejected", fr: "Demande refusée", de: "Antrag abgelehnt", it: "Richiesta respinta" },
+    "Ausencia anulada": { es: "Ausencia anulada", en: "Absence cancelled", fr: "Absence annulée", de: "Abwesenheit storniert", it: "Assenza annullata" },
+    "Festivo eliminado": { es: "Festivo eliminado", en: "Holiday deleted", fr: "Jour férié supprimé", de: "Feiertag gelöscht", it: "Festività eliminata" },
+    "Tarea actualizada correctamente": { es: "Tarea actualizada correctamente", en: "Task updated", fr: "Tâche mise à jour", de: "Aufgabe aktualisiert", it: "Attività aggiornata" },
+    "Tarea eliminada correctamente": { es: "Tarea eliminada correctamente", en: "Task deleted", fr: "Tâche supprimée", de: "Aufgabe gelöscht", it: "Attività eliminata" },
+    "Cliente actualizado correctamente": { es: "Cliente actualizado correctamente", en: "Client updated", fr: "Client mis à jour", de: "Kunde aktualisiert", it: "Cliente aggiornato" },
+    "Cliente y sus obras eliminados correctamente": { es: "Cliente y sus obras eliminados correctamente", en: "Client and its sites deleted", fr: "Client et ses chantiers supprimés", de: "Kunde und seine Baustellen gelöscht", it: "Cliente e relativi cantieri eliminati" },
+    "Obra actualizada correctamente": { es: "Obra actualizada correctamente", en: "Site updated", fr: "Chantier mis à jour", de: "Baustelle aktualisiert", it: "Cantiere aggiornato" },
+    "Obra eliminada correctamente": { es: "Obra eliminada correctamente", en: "Site deleted", fr: "Chantier supprimé", de: "Baustelle gelöscht", it: "Cantiere eliminato" },
+};
+
+// Valores fijos que el servidor mete dentro de algunos mensajes (rol, tipo de fichaje, lugar)
+const TABLA_ROL = {
+    Worker: { es: "Operario", en: "Worker", fr: "Ouvrier", de: "Arbeiter", it: "Operaio" },
+    Admin: { es: "Administrador", en: "Administrator", fr: "Administrateur", de: "Administrator", it: "Amministratore" },
+    HR: { es: "RRHH", en: "HR", fr: "RH", de: "Personalabteilung", it: "HR" },
+};
+const TABLA_ACCION = {
+    "Entrada": { es: "entrada", en: "clock-in", fr: "entrée", de: "Kommen", it: "entrata" },
+    "Salida": { es: "salida", en: "clock-out", fr: "sortie", de: "Gehen", it: "uscita" },
+    "Inicio de pausa": { es: "inicio de pausa", en: "break start", fr: "début de pause", de: "Pausenbeginn", it: "inizio pausa" },
+    "Fin de pausa": { es: "fin de pausa", en: "break end", fr: "fin de pause", de: "Pausenende", it: "fine pausa" },
+};
+const TABLA_LUGAR = {
+    "Taller": { es: "Taller", en: "Workshop", fr: "Atelier", de: "Werkstatt", it: "Officina" },
+    "Nave Principal": { es: "Nave principal", en: "Main building", fr: "Bâtiment principal", de: "Haupthalle", it: "Capannone principale" },
+    "Obra": { es: "Obra", en: "Site", fr: "Chantier", de: "Baustelle", it: "Cantiere" },
+    "Oficina": { es: "Oficina", en: "Office", fr: "Bureau", de: "Büro", it: "Ufficio" },
 };
 
 // Mensajes con partes variables (f-strings del servidor): $1, $2... son los trozos capturados
@@ -1259,6 +1293,23 @@ const I18N_SERVIDOR_PATRONES = [
     { re: /^La pausa debe estar entre 0 y (\d+) minutos$/, es: "La pausa debe estar entre 0 y $1 minutos", en: "The break must be between 0 and $1 minutes", fr: "La pause doit être comprise entre 0 et $1 minutes", de: "Die Pause muss zwischen 0 und $1 Minuten liegen", it: "La pausa deve essere tra 0 e $1 minuti" },
     { re: /^Pides (\d+) dias laborables de vacaciones en (\d+) y te quedan (.+)$/, es: "Pides $1 días laborables de vacaciones en $2 y te quedan $3", en: "You are requesting $1 working days of holiday in $2 and you have $3 left", fr: "Vous demandez $1 jours ouvrés de congé en $2 et il vous en reste $3", de: "Du beantragst $1 Arbeitstage Urlaub in $2 und hast noch $3 übrig", it: "Chiedi $1 giorni lavorativi di ferie nel $2 e te ne restano $3" },
     { re: /^Una ausencia no puede durar mas de (\d+) dias$/, es: "Una ausencia no puede durar más de $1 días", en: "An absence cannot last more than $1 days", fr: "Une absence ne peut pas durer plus de $1 jours", de: "Eine Abwesenheit darf nicht länger als $1 Tage dauern", it: "Un'assenza non può durare più di $1 giorni" },
+    // ----- Mensajes de exito con partes variables -----
+    { re: /^Exito! El empleado (.+) \((.+?)\) ha sido dado de alta como (Worker|Admin|HR)\.$/, tablas: {3: TABLA_ROL}, es: "¡Éxito! El empleado $1 ($2) ha sido dado de alta como $3.", en: "Done! Employee $1 ($2) has been registered as $3.", fr: "C'est fait ! L'employé $1 ($2) a été enregistré comme $3.", de: "Erledigt! Mitarbeiter $1 ($2) wurde als $3 angelegt.", it: "Fatto! Il dipendente $1 ($2) è stato registrato come $3." },
+    { re: /^Contrasena actualizada con exito para el empleado (.+)$/, es: "Contraseña actualizada con éxito para el empleado $1", en: "Password updated for employee $1", fr: "Mot de passe mis à jour pour l'employé $1", de: "Passwort für Mitarbeiter $1 aktualisiert", it: "Password aggiornata per il dipendente $1" },
+    { re: /^Empleado (.+) actualizado correctamente$/, es: "Empleado $1 actualizado correctamente", en: "Employee $1 updated", fr: "Employé $1 mis à jour", de: "Mitarbeiter $1 aktualisiert", it: "Dipendente $1 aggiornato" },
+    { re: /^Empleado (.+) dado de baja correctamente$/, es: "Empleado $1 dado de baja correctamente", en: "Employee $1 deactivated", fr: "Employé $1 désactivé", de: "Mitarbeiter $1 deaktiviert", it: "Dipendente $1 disattivato" },
+    { re: /^Empleado (.+) reactivado correctamente$/, es: "Empleado $1 reactivado correctamente", en: "Employee $1 reactivated", fr: "Employé $1 réactivé", de: "Mitarbeiter $1 reaktiviert", it: "Dipendente $1 riattivato" },
+    { re: /^Ausencia registrada para (.+)$/, es: "Ausencia registrada para $1", en: "Absence recorded for $1", fr: "Absence enregistrée pour $1", de: "Abwesenheit für $1 erfasst", it: "Assenza registrata per $1" },
+    { re: /^Vacaciones anuales: (\d+) dias laborables$/, es: "Vacaciones anuales: $1 días laborables", en: "Annual holiday: $1 working days", fr: "Congés annuels : $1 jours ouvrés", de: "Jahresurlaub: $1 Arbeitstage", it: "Ferie annuali: $1 giorni lavorativi" },
+    { re: /^Festivo anadido: (\d\d\/\d\d\/\d{4}) (.+)$/, es: "Festivo añadido: $1 $2", en: "Holiday added: $1 $2", fr: "Jour férié ajouté : $1 $2", de: "Feiertag hinzugefügt: $1 $2", it: "Festività aggiunta: $1 $2" },
+    { re: /^(Entrada|Salida|Inicio de pausa|Fin de pausa) registrada: (.+) \((.+?)\)$/, tablas: {1: TABLA_ACCION, 3: TABLA_LUGAR}, es: "Registrado: $1 · $2 ($3)", en: "Recorded: $1 · $2 ($3)", fr: "Enregistré : $1 · $2 ($3)", de: "Erfasst: $1 · $2 ($3)", it: "Registrato: $1 · $2 ($3)" },
+    { re: /^(Entrada|Salida|Inicio de pausa|Fin de pausa) anadida a (.+) el (\d\d\/\d\d\/\d{4} \d\d:\d\d)$/, tablas: {1: TABLA_ACCION}, es: "Fichaje añadido ($1) a $2 el $3", en: "Punch added ($1) for $2 on $3", fr: "Pointage ajouté ($1) pour $2 le $3", de: "Buchung hinzugefügt ($1) für $2 am $3", it: "Timbratura aggiunta ($1) per $2 il $3" },
+    { re: /^Empresa '(.+)' creada con el codigo '(.+)'$/, es: "Empresa '$1' creada con el código '$2'", en: "Company '$1' created with code '$2'", fr: "Entreprise « $1 » créée avec le code « $2 »", de: "Firma „$1“ mit dem Code „$2“ angelegt", it: "Azienda '$1' creata con il codice '$2'" },
+    { re: /^Geovalla activada para '(.+)': radio de (\d+) m\. A partir de ahora el fichaje exige estar dentro de esa zona\.$/, es: "Geovalla activada para '$1': radio de $2 m. A partir de ahora el fichaje exige estar dentro de esa zona.", en: "Geofence enabled for '$1': radius $2 m. From now on, clocking in requires being inside that area.", fr: "Géorepérage activé pour « $1 » : rayon de $2 m. Désormais, le pointage exige d'être dans cette zone.", de: "Geofence für „$1“ aktiviert: Radius $2 m. Ab jetzt ist Stempeln nur innerhalb dieses Bereichs möglich.", it: "Geofence attivato per '$1': raggio di $2 m. D'ora in poi la timbratura richiede di trovarsi in quella zona." },
+    { re: /^Cliente '(.+)' con codigo '(.+)' anadido a la base de datos!$/, es: "¡Cliente '$1' con código '$2' añadido!", en: "Client '$1' with code '$2' added!", fr: "Client « $1 » avec le code « $2 » ajouté !", de: "Kunde „$1“ mit dem Code „$2“ hinzugefügt!", it: "Cliente '$1' con codice '$2' aggiunto!" },
+    { re: /^Proyecto '(.+)' creado correctamente para el cliente '(.+)'!$/, es: "¡Proyecto '$1' creado para el cliente '$2'!", en: "Project '$1' created for client '$2'!", fr: "Projet « $1 » créé pour le client « $2 » !", de: "Projekt „$1“ für Kunde „$2“ angelegt!", it: "Progetto '$1' creato per il cliente '$2'!" },
+    { re: /^Horario guardado para (.+?): (.+)$/, es: "Horario guardado para $1: $2", en: "Schedule saved for $1: $2", fr: "Horaire enregistré pour $1 : $2", de: "Arbeitszeit für $1 gespeichert: $2", it: "Orario salvato per $1: $2" },
+    { re: /^Horario quitado a (.+)$/, es: "Horario quitado a $1", en: "Schedule removed for $1", fr: "Horaire supprimé pour $1", de: "Arbeitszeit für $1 entfernt", it: "Orario rimosso per $1" },
 ];
 
 // Traduce un mensaje del servidor al idioma actual; si no lo conoce, lo devuelve tal cual
@@ -1268,7 +1319,14 @@ function traducirServidor(texto) {
     const entrada = I18N_SERVIDOR[texto];
     if (entrada) return entrada[lang] || entrada.es;
     for (const patron of I18N_SERVIDOR_PATRONES) {
-        if (patron.re.test(texto)) return texto.replace(patron.re, patron[lang] || patron.es);
+        const m = texto.match(patron.re);
+        if (!m) continue;
+        // $1, $2... se sustituyen por lo capturado; si hay tabla para ese trozo, se traduce también
+        return (patron[lang] || patron.es).replace(/\$(\d)/g, (_, n) => {
+            const valor = m[n] === undefined ? '' : m[n];
+            const tabla = patron.tablas && patron.tablas[n];
+            return tabla && tabla[valor] ? (tabla[valor][lang] || tabla[valor].es) : valor;
+        });
     }
     return texto;
 }
