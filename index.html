@@ -422,6 +422,7 @@
             try {
                 const response = await adminFetch(`${API_BASE_URL}/api/v1/companies/location`);
                 const data = await response.json();
+                if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : t('msg.connError'));
                 if (data.geovalla_activa) {
                     estado.className = 'text-xs mb-3 p-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold';
                     estado.textContent = `✅ ${t('admin.geo.active')} (${data.geofence_radius_m} m)`;
@@ -432,7 +433,7 @@
                     estado.className = 'text-xs mb-3 p-2 rounded-lg bg-amber-50 text-amber-700 font-semibold';
                     estado.textContent = `⚠️ ${t('admin.geo.inactive')}`;
                 }
-            } catch (error) { estado.textContent = t('msg.connError'); }
+            } catch (error) { estado.className = 'text-xs mb-3 p-2 rounded-lg bg-rose-50 text-rose-700 font-semibold'; estado.textContent = error.message || t('msg.connError'); }
         }
         function usarMiUbicacionActual() {
             if (!navigator.geolocation) return mostrarMensaje(t('msg.geoNotSupported'), 'error');
@@ -548,27 +549,38 @@
             try { await adminJson(`${API_BASE_URL}/api/v1/projects/client/${encodeURIComponent(adminValue('manage_cli_code'))}`, 'DELETE'); mostrarMensaje(t('msg.clientDeleted')); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function actualizarObra() {
-            try { await adminJson(`${API_BASE_URL}/api/v1/projects/project/${adminValue('manage_project_id')}`, 'PUT', { name: adminValue('manage_project_name'), client_code: adminValue('manage_cli_code') }); mostrarMensaje(t('msg.projUpdated')); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try { await adminJson(`${API_BASE_URL}/api/v1/projects/project/${encodeURIComponent(adminValue('manage_project_id'))}`, 'PUT', { name: adminValue('manage_project_name'), client_code: adminValue('manage_cli_code') }); mostrarMensaje(t('msg.projUpdated')); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function eliminarObra() {
             if (!window.confirm(t('msg.confirmDelProj'))) return;
-            try { await adminJson(`${API_BASE_URL}/api/v1/projects/project/${adminValue('manage_project_id')}`, 'DELETE'); mostrarMensaje(t('msg.projDeleted')); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try { await adminJson(`${API_BASE_URL}/api/v1/projects/project/${encodeURIComponent(adminValue('manage_project_id'))}`, 'DELETE'); mostrarMensaje(t('msg.projDeleted')); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function actualizarTarea() {
-            try { await adminJson(`${API_BASE_URL}/api/v1/time/task/${adminValue('manage_task_id')}`, 'PUT', { duration_minutes: adminValue('manage_task_minutes'), client_code: adminValue('manage_task_client') }); mostrarMensaje(t('msg.taskUpdated')); cargarRegistros(); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try { await adminJson(`${API_BASE_URL}/api/v1/time/task/${encodeURIComponent(adminValue('manage_task_id'))}`, 'PUT', { duration_minutes: adminValue('manage_task_minutes'), client_code: adminValue('manage_task_client') }); mostrarMensaje(t('msg.taskUpdated')); cargarRegistros(); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function eliminarTarea() {
             if (!window.confirm(t('msg.confirmDelTask'))) return;
-            try { await adminJson(`${API_BASE_URL}/api/v1/time/task/${adminValue('manage_task_id')}`, 'DELETE'); mostrarMensaje(t('msg.taskDeleted')); cargarRegistros(); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try { await adminJson(`${API_BASE_URL}/api/v1/time/task/${encodeURIComponent(adminValue('manage_task_id'))}`, 'DELETE'); mostrarMensaje(t('msg.taskDeleted')); cargarRegistros(); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function cargarEmpleados() {
-            try { const response = await adminFetch(`${API_BASE_URL}/api/v1/users`); const data = await response.json(); document.getElementById('lista-admin').textContent = data.map(user => `${user.employee_code} | ${user.full_name} | ${user.role}${user.active === false ? ' | ' + t('emp.inactive') : ''}`).join('\n') || t('msg.noEmployees'); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try { const response = await adminFetch(`${API_BASE_URL}/api/v1/users`); const data = await response.json(); if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : t('msg.connError')); document.getElementById('lista-admin').textContent = data.map(user => `${user.employee_code} | ${user.full_name} | ${user.role}${user.active === false ? ' | ' + t('emp.inactive') : ''}`).join('\n') || t('msg.noEmployees'); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function cargarClientes() {
-            try { const response = await adminFetch(`${API_BASE_URL}/api/v1/projects/clients`); const data = await response.json(); document.getElementById('lista-admin').textContent = data.map(client => `${client.client_code} | ${client.name}\n  ${client.projects.map(project => `ID ${project.id}: ${project.name}`).join('\n  ')}`).join('\n') || t('msg.noClients'); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try { const response = await adminFetch(`${API_BASE_URL}/api/v1/projects/clients`); const data = await response.json(); if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : t('msg.connError')); document.getElementById('lista-admin').textContent = data.map(client => `${client.client_code} | ${client.name}\n  ${client.projects.map(project => `ID ${project.id}: ${project.name}`).join('\n  ')}`).join('\n') || t('msg.noClients'); } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         async function cargarRegistros() {
-            try { const response = await adminFetch(`${API_BASE_URL}/api/v1/time/entries`); const registros = await response.json(); document.getElementById('tabla-registros').innerHTML = registros.map(reg => `<tr class="border-b"><td class="p-2">${reg.id}</td><td class="p-2">${new Date(reg.timestamp).toLocaleString(currentLocale())}</td><td class="p-2">${reg.employee_code || '-'}</td><td class="p-2">${reg.entry_type}</td><td class="p-2">${reg.project_id || '-'}</td><td class="p-2">${reg.duration_minutes || '-'} min</td></tr>`).join(''); } catch (error) { mostrarMensaje(error.message, 'error'); }
+            try {
+                const response = await adminFetch(`${API_BASE_URL}/api/v1/time/entries`);
+                const registros = await response.json();
+                if (!response.ok || !Array.isArray(registros)) throw new Error(typeof registros.detail === 'string' ? registros.detail : t('msg.connError'));
+                // Pintado seguro: textContent, nunca innerHTML con datos del servidor (evita XSS)
+                document.getElementById('tabla-registros').replaceChildren(...registros.map(reg => {
+                    const tr = crearEl('tr', 'border-b');
+                    [reg.id, new Date(reg.timestamp).toLocaleString(currentLocale()), reg.employee_code || '-', reg.entry_type, reg.project_id || '-', `${reg.duration_minutes || '-'} min`]
+                        .forEach(valor => tr.appendChild(crearEl('td', 'p-2', String(valor))));
+                    return tr;
+                }));
+            } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         function descargarInformeFechas(tipo, nombre) { const desde = document.getElementById('rep_desde').value; const hasta = document.getElementById('rep_hasta').value; const params = new URLSearchParams(); if (desde) params.set('desde', desde); if (hasta) params.set('hasta', hasta); adminFetch(`${API_BASE_URL}/api/v1/time/export/${tipo}?${params}`).then(async response => { if (!response.ok) { let detalle = t('msg.reportFailed'); try { detalle = (await response.json()).detail || detalle; } catch (e) { /* respuesta sin JSON */ } throw new Error(detalle); } return response.blob(); }).then(blob => { const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${nombre}_${desde || 'mes'}_${hasta || 'hoy'}.csv`; link.click(); }).catch(error => mostrarMensaje(error.message, 'error')); }
         function descargarExcel() { adminFetch(`${API_BASE_URL}/api/v1/time/export/excel`).then(response => { if (!response.ok) throw new Error(t('msg.reportFailed')); return response.blob(); }).then(blob => { const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'informe_horas_nexusmold_cloud.csv'; link.click(); }).catch(error => mostrarMensaje(error.message, 'error')); }
@@ -808,7 +820,8 @@
                 if (!response.ok) { let detalle = t('msg.reportFailed'); try { detalle = (await response.json()).detail || detalle; } catch (e) { /* sin JSON */ } throw new Error(detalle); }
                 const blob = await response.blob();
                 const link = document.createElement('a'); link.href = URL.createObjectURL(blob);
-                link.download = (response.headers.get('Content-Disposition') || '').split('filename=')[1] || nombre; link.click();
+                const cd = response.headers.get('Content-Disposition') || ''; const m = cd.match(/filename\*=UTF-8''([^;]+)/i) || cd.match(/filename="?([^";]+)"?/i);
+                link.download = m ? decodeURIComponent(m[1].trim()) : nombre; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000);
             } catch (error) { mostrarMensaje(error.message, 'error'); }
         }
         function descargarPdfMensual() {
